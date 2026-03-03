@@ -1,0 +1,28 @@
+node_modules/
+.env
+frontend/build/
+frontend/debug_frontend.log
+frontend/startup_log.txt
+backend/documents/
+*.log
+.cache/
+
+# Java
+target/
+*.class
+*.jar
+*.war
+*.ear
+.mvn/
+mvnw
+mvnw.cmd
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# MySQL
+*.sql
