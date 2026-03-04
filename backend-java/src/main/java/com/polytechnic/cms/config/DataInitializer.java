@@ -2,6 +2,7 @@ package com.polytechnic.cms.config;
 
 import com.polytechnic.cms.model.Role;
 import com.polytechnic.cms.model.User;
+import com.polytechnic.cms.repository.StudentRepository;
 import com.polytechnic.cms.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
@@ -52,14 +53,42 @@ public class DataInitializer implements CommandLineRunner {
             userRepository.save(User.builder().username("hod_user").password(passwordEncoder.encode("1234"))
                     .role(Role.HOD).fullName("HOD USER").build());
 
-            // Sample Students (CSE Section A)
-            userRepository.save(User.builder().username("A KAVITHA").password(passwordEncoder.encode("459CS25001"))
-                    .role(Role.STUDENT).regNumber("459CS25001").branch("CSE").section("A").build());
-            userRepository.save(User.builder().username("ABHISHEKA").password(passwordEncoder.encode("459CS25002"))
-                    .role(Role.STUDENT).regNumber("459CS25002").branch("CSE").section("A").build());
-            userRepository
-                    .save(User.builder().username("MD AYAAN BASHA N").password(passwordEncoder.encode("459CS25064"))
-                            .role(Role.STUDENT).regNumber("459CS25064").branch("CSE").section("B").build());
+            // Sample Students
+            String[][] studentData = {
+                {"459CS25001", "A KAVITHA"}, {"459CS25002", "ABHISHEKA"}, {"459CS25003", "ADARSH REDDY G"},
+                {"459CS25004", "AGASARA KEERTHANA"}, {"459CS25005", "AKHIL S"}, {"459CS25006", "AKULA SHASHI KUMAR"},
+                {"459CS25007", "ANAPA LEELA LASYA LAHARI"}, {"459CS25008", "ANKITH C"}, {"459CS25009", "ANUSHA"},
+                {"459CS25010", "B GURU SAI CHARAN"}, {"459CS25011", "B SREENATH"}, {"459CS25012", "B VAMSHI"},
+                {"459CS25013", "BASAVARAJA"}, {"459CS25014", "BEBE KHUTEJA"}, {"459CS25015", "BHUMIKA K"},
+                {"459CS25016", "C ABHINAV"}, {"459CS25017", "C D ANNAPOORNA"}, {"459CS25018", "C JEEVAN KUMAR"},
+                {"459CS25019", "D LIKHITA"}, {"459CS25020", "D PREM KUMAR"}, {"459CS25021", "D S YASHODA"},
+                {"459CS25022", "DARSHANI"}, {"459CS25023", "DARUR KAVYA"}, {"459CS25024", "DASHAVANTH"},
+                {"459CS25025", "DHANESHWARI"}, {"459CS25026", "FIRDOUS D"}, {"459CS25027", "G ANUSRI"},
+                {"459CS25028", "G M VISHWANATH"}, {"459CS25029", "GAGANA PATIL"}, {"459CS25030", "GANJALA KUSHAL SAI"},
+                {"459CS25031", "GOUTHAM HEGADE K S"}, {"459CS25032", "GOUTHAMI"}, {"459CS25033", "GULAM MUSTAFA KHAN"},
+                {"459CS25034", "H D NANDISH NAIK"}, {"459CS25035", "H VINAYA PATIL"}, {"459CS25036", "HALLI SIDDANA GOUDU"},
+                {"459CS25037", "HANUMANTHA REDDY"}, {"459CS25038", "HARI CHARAN K"}, {"459CS25039", "HEMANT DWIVEDI"},
+                {"459CS25040", "J SHIVASHANKAR"}, {"459CS25041", "K ABHILASH"}, {"459CS25042", "K ANANDA"},
+                {"459CS25043", "K HARI PRASAD REDDY"}, {"459CS25044", "K JASHWANTH GOWDA"}, {"459CS25045", "K JEETHENDRA REDDY"},
+                {"459CS25046", "K KAVYA"}, {"459CS25047", "K M MEGHA"}, {"459CS25048", "K MOUNIKA"},
+                {"459CS25049", "K PRAVEEN KUMAR"}, {"459CS25050", "K THARUN"}, {"459CS25051", "K VINAY"},
+                {"459CS25052", "KEERTHANA M"}, {"459CS25053", "KYADHARI KAVYASRI"}, {"459CS25054", "LAKSHA R"},
+                {"459CS25055", "LAKSHMI S"}, {"459CS25056", "M AAMIR HAMZA"}, {"459CS25057", "M MAHESHA"},
+                {"459CS25058", "M S MOHAMMAD ISMAIL"}, {"459CS25059", "M S POORVI"}, {"459CS25060", "MAHADEVI V"},
+                {"459CS25061", "MANEESHA V M"}, {"459CS25062", "MARESHA Y"}, {"459CS25063", "MARUTHI H"}
+            };
+
+            for (String[] st : studentData) {
+                userRepository.save(User.builder()
+                        .username(st[0]) // Username is Reg No
+                        .password(passwordEncoder.encode(st[0])) // Password is Reg No
+                        .role(Role.STUDENT)
+                        .regNumber(st[0])
+                        .fullName(st[1])
+                        .branch("CSE")
+                        .section("A") // Assuming all are in section A for now, based on previous data
+                        .build());
+            }
 
             System.out.println("Database seeded with credentials from credential.md");
 
