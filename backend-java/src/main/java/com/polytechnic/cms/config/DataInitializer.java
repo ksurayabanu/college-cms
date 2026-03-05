@@ -19,6 +19,9 @@ public class DataInitializer implements CommandLineRunner {
     private StudentRepository studentRepository;
 
     @Autowired
+    private com.polytechnic.cms.repository.FeeRepository feeRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Override
@@ -93,6 +96,7 @@ public class DataInitializer implements CommandLineRunner {
             System.out.println("Database seeded with credentials from credential.md");
 
             seedStudents();
+            seedFees();
         }
     }
 
@@ -178,5 +182,33 @@ public class DataInitializer implements CommandLineRunner {
                 .caegCo1(cCo1).caegCo2(cCo2).caegTotal(cTot).caegAtt(cAtt)
                 .pythonCo1(pCo1).pythonCo2(pCo2).pythonTotal(pTot).pythonAtt(pAtt)
                 .remarks(rem).build());
+    }
+
+    private void seedFees() {
+        if (feeRepository.count() == 0) {
+            String[] usns = {
+                "459CS25001", "459CS25002", "459CS25003", "459CS25004", "459CS25005", "459CS25006",
+                "459CS25007", "459CS25008", "459CS25009", "459CS25010"
+            };
+            String[] names = {
+                "A KAVITHA", "ABHISHEKA", "ADARSH REDDY G", "AGASARA KEERTHANA", "AKHIL S",
+                "AKULA SHASHI KUMAR", "ANAPA LEELA LASYA LAHARI", "ANKITH C", "ANUSHA", "B GURU SAI CHARAN"
+            };
+
+            for (int i = 0; i < usns.length; i++) {
+                feeRepository.save(com.polytechnic.cms.model.Fee.builder()
+                        .studentName(names[i])
+                        .usn(usns[i])
+                        .dept("CSE")
+                        .section("A")
+                        .year("1st Year")
+                        .sem("2nd")
+                        .amount(45000)
+                        .dueDate("2026-06-30")
+                        .status(i % 3 == 0 ? "Pending" : "Paid")
+                        .build());
+            }
+            System.out.println("Fee records seeded.");
+        }
     }
 }

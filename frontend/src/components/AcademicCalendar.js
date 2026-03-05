@@ -22,7 +22,8 @@ import {
     Trash2
 } from 'lucide-react';
 
-const AcademicCalendar = ({ onBack }) => {
+const AcademicCalendar = ({ onBack, role }) => {
+    const isReadOnly = role === 'student';
     const [selectedYear, setSelectedYear] = useState(1);
     const [selectedSemester, setSelectedSemester] = useState(1);
     const [currentMonth, setCurrentMonth] = useState(new Date(2026, 0, 1));
@@ -208,10 +209,18 @@ const AcademicCalendar = ({ onBack }) => {
                         Academic <span style={{ color: '#3b82f6' }}>Calendar</span>
                     </h1>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '0.75rem 1.25rem', background: '#f8fafc', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
-                    <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#22c55e', boxShadow: '0 0 8px #22c55e' }} />
-                    <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#475569' }}>Drag & Drop Active</span>
-                </div>
+                {!isReadOnly && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '0.75rem 1.25rem', background: '#f8fafc', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
+                        <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#22c55e', boxShadow: '0 0 8px #22c55e' }} />
+                        <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#475569' }}>Drag &amp; Drop Active</span>
+                    </div>
+                )}
+                {isReadOnly && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.6rem 1.25rem', background: '#f0f9ff', borderRadius: '16px', border: '1px solid #bae6fd' }}>
+                        <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#0ea5e9' }} />
+                        <span style={{ fontSize: '0.78rem', fontWeight: '800', color: '#0369a1' }}>View Only</span>
+                    </div>
+                )}
             </div>
 
             {/* Selection Unit */}
@@ -269,15 +278,15 @@ const AcademicCalendar = ({ onBack }) => {
                                 return (
                                     <motion.div
                                         key={day}
-                                        onMouseEnter={() => setHoveredDate(dateStr)}
-                                        onMouseLeave={() => setHoveredDate(null)}
-                                        onClick={() => handleClearDate(dateStr)}
+                                        onMouseEnter={() => !isReadOnly && setHoveredDate(dateStr)}
+                                        onMouseLeave={() => !isReadOnly && setHoveredDate(null)}
+                                        onClick={() => !isReadOnly && handleClearDate(dateStr)}
                                         style={{
                                             aspectRatio: '1', borderRadius: '14px',
                                             background: highlight ? getColorByType(highlight.type) : (hoveredDate === dateStr && isDragging ? (draggedType === 'clear' ? '#f1f5f9' : `${getColorByType(draggedType)}20`) : '#f8fafc'),
                                             color: highlight ? 'white' : '#1e293b',
-                                            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.9rem', fontWeight: '800', position: 'relative', cursor: 'pointer',
-                                            border: (hoveredDate === dateStr && isDragging) ? `2px dashed ${draggedType === 'clear' ? '#ef4444' : getColorByType(draggedType)}` : '2px solid transparent',
+                                            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.9rem', fontWeight: '800', position: 'relative', cursor: isReadOnly ? 'default' : 'pointer',
+                                            border: (!isReadOnly && hoveredDate === dateStr && isDragging) ? `2px dashed ${draggedType === 'clear' ? '#ef4444' : getColorByType(draggedType)}` : '2px solid transparent',
                                             transition: 'background 0.2s, border 0.2s'
                                         }}
                                     >
@@ -288,28 +297,39 @@ const AcademicCalendar = ({ onBack }) => {
                             })}
                         </div>
 
-                        {/* Legend Draggable */}
+                        {/* Legend — Draggable for Admin/HOD, View-only colour key for Students */}
                         <div style={{ marginTop: '2.5rem', display: 'flex', flexWrap: 'wrap', gap: '2rem', borderTop: '1px solid #f1f5f9', paddingTop: '2rem' }}>
-                            {legendItems.map(item => (
+                            {legendItems.filter(item => isReadOnly ? item.type !== 'clear' : true).map(item => (
                                 <div key={item.label} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                                    <motion.div
-                                        drag
-                                        dragSnapToOrigin
-                                        onDragStart={() => { setIsDragging(true); setDraggedType(item.type); }}
-                                        onDragEnd={handleDrop}
-                                        style={{
+                                    {isReadOnly ? (
+                                        <div style={{
                                             width: '24px', height: '24px', borderRadius: '8px',
-                                            backgroundColor: item.color, cursor: 'grab',
+                                            backgroundColor: item.color, cursor: 'default',
                                             boxShadow: `0 4px 8px ${item.color}40`,
                                             display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white'
-                                        }}
-                                        whileDrag={{ scale: 1.2, zIndex: 100, pointerEvents: 'none' }}
-                                    >
-                                        {item.type === 'clear' ? <item.icon size={14} /> : <item.icon size={14} />}
-                                    </motion.div>
+                                        }}>
+                                            <item.icon size={14} />
+                                        </div>
+                                    ) : (
+                                        <motion.div
+                                            drag
+                                            dragSnapToOrigin
+                                            onDragStart={() => { setIsDragging(true); setDraggedType(item.type); }}
+                                            onDragEnd={handleDrop}
+                                            style={{
+                                                width: '24px', height: '24px', borderRadius: '8px',
+                                                backgroundColor: item.color, cursor: 'grab',
+                                                boxShadow: `0 4px 8px ${item.color}40`,
+                                                display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white'
+                                            }}
+                                            whileDrag={{ scale: 1.2, zIndex: 100, pointerEvents: 'none' }}
+                                        >
+                                            <item.icon size={14} />
+                                        </motion.div>
+                                    )}
                                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                                         <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#0f172a' }}>{item.label}</span>
-                                        <span style={{ fontSize: '0.65rem', fontWeight: '600', color: '#94a3b8' }}>Drag to assign</span>
+                                        <span style={{ fontSize: '0.65rem', fontWeight: '600', color: '#94a3b8' }}>{isReadOnly ? 'Colour key' : 'Drag to assign'}</span>
                                     </div>
                                 </div>
                             ))}
@@ -338,16 +358,16 @@ const AcademicCalendar = ({ onBack }) => {
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                    <InfoCard icon={CalendarDays} title={`Sem ${selectedSemester} Schedule`} context={`Year ${selectedYear}`} data={currentContext.semester} onSave={(newData) => updateMasterData('semester', newData)} color="#3b82f6" />
-                    <InfoCard icon={GraduationCap} title="Exams Window" context="Semester Final" data={currentContext.exams} onSave={(newData) => updateMasterData('exams', newData)} color="#ef4444" />
-                    <InfoCard icon={Zap} title="Context Events" context="Internal Track" data={currentContext.events} onSave={(newData) => updateMasterData('events', newData)} color="#8b5cf6" />
+                    <InfoCard icon={CalendarDays} title={`Sem ${selectedSemester} Schedule`} context={`Year ${selectedYear}`} data={currentContext.semester} onSave={(newData) => updateMasterData('semester', newData)} color="#3b82f6" readOnly={isReadOnly} />
+                    <InfoCard icon={GraduationCap} title="Exams Window" context="Semester Final" data={currentContext.exams} onSave={(newData) => updateMasterData('exams', newData)} color="#ef4444" readOnly={isReadOnly} />
+                    <InfoCard icon={Zap} title="Context Events" context="Internal Track" data={currentContext.events} onSave={(newData) => updateMasterData('events', newData)} color="#8b5cf6" readOnly={isReadOnly} />
                 </div>
             </div>
         </motion.div>
     );
 };
 
-const InfoCard = ({ icon: Icon, title, context, data, onSave, color }) => {
+const InfoCard = ({ icon: Icon, title, context, data, onSave, color, readOnly = false }) => {
     const [isEditing, setIsEditing] = useState(false);
     const [tempData, setTempData] = useState([]);
     const handleEdit = () => { setTempData([...data]); setIsEditing(true); };
@@ -363,13 +383,15 @@ const InfoCard = ({ icon: Icon, title, context, data, onSave, color }) => {
                     <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: `${color}10`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: color }}><Icon size={20} /></div>
                     <div><h4 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#0f172a' }}>{title}</h4><span style={{ fontSize: '0.7rem', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase' }}>{context}</span></div>
                 </div>
-                {!isEditing ? (
-                    <motion.button whileHover={{ scale: 1.1 }} onClick={handleEdit} style={{ border: 'none', background: 'transparent', color: '#64748b', cursor: 'pointer' }}><Edit3 size={16} /></motion.button>
-                ) : (
-                    <div style={{ display: 'flex', gap: '0.4rem' }}>
-                        <button onClick={handleCancel} style={{ border: 'none', background: '#f1f5f9', padding: '0.3rem', borderRadius: '6px', cursor: 'pointer' }}><X size={14} /></button>
-                        <button onClick={handleSave} style={{ border: 'none', background: color, padding: '0.3rem', borderRadius: '6px', color: 'white', cursor: 'pointer' }}><Check size={14} /></button>
-                    </div>
+                {!readOnly && (
+                    !isEditing ? (
+                        <motion.button whileHover={{ scale: 1.1 }} onClick={handleEdit} style={{ border: 'none', background: 'transparent', color: '#64748b', cursor: 'pointer' }}><Edit3 size={16} /></motion.button>
+                    ) : (
+                        <div style={{ display: 'flex', gap: '0.4rem' }}>
+                            <button onClick={handleCancel} style={{ border: 'none', background: '#f1f5f9', padding: '0.3rem', borderRadius: '6px', cursor: 'pointer' }}><X size={14} /></button>
+                            <button onClick={handleSave} style={{ border: 'none', background: color, padding: '0.3rem', borderRadius: '6px', color: 'white', cursor: 'pointer' }}><Check size={14} /></button>
+                        </div>
+                    )
                 )}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>

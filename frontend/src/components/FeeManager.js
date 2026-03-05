@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { STUDENTS } from '../utils/studentData';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -170,8 +170,8 @@ const downloadCSV = (data, filename) => {
     URL.revokeObjectURL(url);
 };
 
-// ─── Admin View ───────────────────────────────────────────────────────────────
-const AdminFeeView = ({ fees, setFees, readOnly = false }) => {
+// ─── Admin / HOD View ────────────────────────────────────────────────────────
+const AdminFeeView = ({ fees, setFees, readOnly = false, hodMode = false }) => {
     const [search, setSearch] = useState('');
     const [filterStatus, setFilterStatus] = useState('All');
     const [filterDept, setFilterDept] = useState('All');
@@ -184,42 +184,74 @@ const AdminFeeView = ({ fees, setFees, readOnly = false }) => {
     const semesters = ['All', '1st', '2nd', '3rd', '4th', '5th', '6th'];
     const sections = ['All', 'A', 'B'];
 
-    const toggleStatus = (id) => {
-        const updated = fees.map(f =>
-            f.id === id ? { ...f, status: f.status === 'Paid' ? 'Pending' : 'Paid' } : f
-        );
-        setFees(updated);
-        localStorage.setItem('cms_fees', JSON.stringify(updated));
+    const toggleStatus = async (id, currentStatus) => {
+        const newStatus = currentStatus === 'Paid' ? 'Pending' : 'Paid';
+        try {
+            const response = await fetch(`http://localhost:1930/api/fees/${id}/status?status=${newStatus}`, {
+                method: 'PUT'
+            });
+            if (response.ok) {
+                const updatedFee = await response.json();
+                setFees(fees.map(f => f.id === id ? updatedFee : f));
+            }
+        } catch (error) {
+            console.error('Error updating fee status:', error);
+        }
     };
 
-    const filtered = useMemo(() => fees.filter(f => {
+    // 1. Base Filter (everything except status)
+    const baseFiltered = useMemo(() => fees.filter(f => {
         const matchSearch = f.studentName.toLowerCase().includes(search.toLowerCase()) ||
             f.usn.toLowerCase().includes(search.toLowerCase());
-        const matchStatus = filterStatus === 'All' || f.status === filterStatus;
         const matchDept = filterDept === 'All' || f.dept === filterDept;
         const matchYear = filterYear === 'All' || f.year === filterYear;
         const matchSem = filterSem === 'All' || f.sem === filterSem;
         const matchSection = filterSection === 'All' || f.section === filterSection;
-        return matchSearch && matchStatus && matchDept && matchYear && matchSem && matchSection;
-    }), [fees, search, filterStatus, filterDept, filterYear, filterSem, filterSection]);
+        return matchSearch && matchDept && matchYear && matchSem && matchSection;
+    }), [fees, search, filterDept, filterYear, filterSem, filterSection]);
 
+    // 2. Derive stats from baseFiltered
     const stats = useMemo(() => {
-        const paid = fees.filter(f => f.status === 'Paid');
-        const pending = fees.filter(f => f.status === 'Pending');
+        const paid = baseFiltered.filter(f => f.status === 'Paid');
+        const pending = baseFiltered.filter(f => f.status === 'Pending');
         const totalCollected = paid.reduce((s, f) => s + f.amount, 0);
         const totalPending = pending.reduce((s, f) => s + f.amount, 0);
-        return { paid: paid.length, pending: pending.length, totalCollected, totalPending, total: fees.length };
-    }, [fees]);
+        return {
+            paid: paid.length,
+            pending: pending.length,
+            totalCollected,
+            totalPending,
+            total: baseFiltered.length,
+            All: baseFiltered.length,
+            Paid: paid.length,
+            Pending: pending.length
+        };
+    }, [baseFiltered]);
+
+    // 3. Final display list filtered by status
+    const filtered = useMemo(() => {
+        if (filterStatus === 'All') return baseFiltered;
+        return baseFiltered.filter(f => f.status === filterStatus);
+    }, [baseFiltered, filterStatus]);
 
     return (
         <div style={{ width: '100%' }}>
             {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
-                <div style={{ width: '48px', height: '48px', background: '#2563eb', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ width: '48px', height: '48px', background: hodMode ? '#7c3aed' : '#2563eb', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <DollarSign size={26} color="white" />
                 </div>
-                <div>
-                    <h1 style={{ fontSize: '1.75rem', fontWeight: '900', color: '#0f172a', margin: 0 }}>Fee Management</h1>
+                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                        <h1 style={{ fontSize: '1.75rem', fontWeight: '900', color: '#0f172a', margin: 0 }}>Fee Management</h1>
+                        {hodMode && (
+                            <span style={{
+                                fontSize: '0.65rem', fontWeight: '900', background: '#f3e8ff',
+                                color: '#7c3aed', padding: '0.25rem 0.75rem', borderRadius: '999px',
+                                textTransform: 'uppercase', letterSpacing: '0.1em', border: '1px solid #e9d5ff'
+                            }}>HOD Control</span>
+                        )}
+                    </div>
                     <p style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: '600', margin: 0 }}>Academic Year 2025–26</p>
                 </div>
             </div>
@@ -285,7 +317,8 @@ const AdminFeeView = ({ fees, setFees, readOnly = false }) => {
                                 key={s}
                                 onClick={() => setFilterStatus(s)}
                                 style={{
-                                    padding: '0.5rem 1.25rem', borderRadius: '12px', fontSize: '0.85rem', fontWeight: '800', border: '1.5px solid',
+                                    display: 'inline-flex', alignItems: 'center', gap: '0.75rem',
+                                    padding: '0.5rem 1rem', borderRadius: '12px', fontSize: '0.85rem', fontWeight: '800', border: '1.5px solid',
                                     cursor: 'pointer', transition: 'all 0.2s',
                                     background: filterStatus === s ? (s === 'Paid' ? '#10b981' : s === 'Pending' ? '#f59e0b' : '#2563eb') : 'white',
                                     color: filterStatus === s ? 'white' : '#64748b',
@@ -293,7 +326,17 @@ const AdminFeeView = ({ fees, setFees, readOnly = false }) => {
                                     boxShadow: filterStatus === s ? '0 4px 12px rgba(0,0,0,0.1)' : 'none'
                                 }}
                             >
-                                {s} {s === 'All' ? 'Students' : 'Fees'}
+                                <span>{s} {s === 'All' ? 'Students' : 'Fees'}</span>
+                                <span style={{
+                                    backgroundColor: filterStatus === s ? 'rgba(255,255,255,0.2)' : '#f1f5f9',
+                                    color: filterStatus === s ? 'white' : '#64748b',
+                                    padding: '0.1rem 0.6rem',
+                                    borderRadius: '6px',
+                                    fontSize: '0.75rem',
+                                    fontWeight: '900'
+                                }}>
+                                    {stats[s]}
+                                </span>
                             </button>
                         ))}
                     </div>
@@ -488,7 +531,7 @@ const AdminFeeView = ({ fees, setFees, readOnly = false }) => {
                                         {!readOnly && (
                                             <td style={{ padding: '1rem 1.25rem' }}>
                                                 <button
-                                                    onClick={() => toggleStatus(f.id)}
+                                                    onClick={() => toggleStatus(f.id, f.status)}
                                                     style={{
                                                         display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
                                                         padding: '0.45rem 1rem', borderRadius: '10px', border: 'none',
@@ -593,17 +636,45 @@ const StudentFeeView = ({ user, fees }) => {
 
 // ─── Root ─────────────────────────────────────────────────────────────────────
 const FeeManager = ({ user, role }) => {
-    const [fees, setFees] = useState(() => {
-        const saved = localStorage.getItem('cms_fees');
-        return saved ? JSON.parse(saved) : DEFAULT_FEES;
-    });
+    const [fees, setFees] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchFees = async () => {
+            try {
+                const response = await fetch('http://localhost:1930/api/fees');
+                if (response.ok) {
+                    const data = await response.json();
+                    setFees(data);
+                }
+            } catch (error) {
+                console.error('Error fetching fees:', error);
+                // Fallback to local storage or defaults if backend is down
+                const saved = localStorage.getItem('cms_fees');
+                setFees(saved ? JSON.parse(saved) : DEFAULT_FEES);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchFees();
+    }, []);
+
+    if (loading) {
+        return (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '400px', flexFlow: 'column', gap: '1rem' }}>
+                <RefreshCw className="animate-spin" size={32} color="#2563eb" />
+                <p style={{ fontWeight: '700', color: '#64748b' }}>Loading fee records...</p>
+            </div>
+        );
+    }
 
     if (role === 'student') {
         return <StudentFeeView user={user} fees={fees} />;
     }
 
+    // HOD gets full control — can mark Paid / Unpaid just like Admin
     if (role === 'hod') {
-        return <AdminFeeView fees={fees} setFees={setFees} readOnly={true} />;
+        return <AdminFeeView fees={fees} setFees={setFees} readOnly={false} hodMode={true} />;
     }
 
     return <AdminFeeView fees={fees} setFees={setFees} />;

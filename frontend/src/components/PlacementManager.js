@@ -197,19 +197,72 @@ const PlacementManager = ({ user, role }) => {
                 {/* Left Sidebar */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                     {/* Manage Companies — only editable by placement role */}
-                    <div style={{ background: 'white', padding: '1.5rem', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
-                        <h3 style={{ fontSize: '1rem', fontWeight: '800', color: '#1e293b', marginBottom: '1rem' }}>Manage Companies</h3>
-                        {role === 'placement' ? (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                                <button onClick={() => setShowCompanyModal(true)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '0.75rem', background: '#2563eb', color: 'white', border: 'none', borderRadius: '10px', fontWeight: '700', cursor: 'pointer', fontSize: '0.9rem' }}>
-                                    <Plus size={18} /> Add Company
-                                </button>
-                                <button onClick={() => setShowEditModal(true)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '0.75rem', background: '#f97316', color: 'white', border: 'none', borderRadius: '10px', fontWeight: '700', cursor: 'pointer', fontSize: '0.9rem' }}>
-                                    <Edit3 size={18} /> Edit Company
-                                </button>
-                                <button onClick={() => setShowDeleteModal(true)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '0.75rem', background: '#dc2626', color: 'white', border: 'none', borderRadius: '10px', fontWeight: '700', cursor: 'pointer', fontSize: '0.9rem' }}>
-                                    <Trash2 size={18} /> Delete Company
-                                </button>
+                    <div style={{ background: 'white', padding: '1.5rem', borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
+                            <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#eff6ff', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3b82f6' }}>
+                                <Settings size={18} />
+                            </div>
+                            <h3 style={{ fontSize: '1.1rem', fontWeight: '800', color: '#1e293b' }}>Manage Console</h3>
+                        </div>
+
+                        {(role === 'placement' || role === 'admin' || role === 'hod') ? (
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1rem' }}>
+                                <motion.button
+                                    whileHover={{ scale: 1.02, x: 5 }}
+                                    whileTap={{ scale: 0.98 }}
+                                    onClick={() => setShowCompanyModal(true)}
+                                    style={{
+                                        display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem',
+                                        background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
+                                        color: 'white', border: 'none', borderRadius: '14px',
+                                        fontWeight: '700', cursor: 'pointer', fontSize: '0.95rem',
+                                        boxShadow: '0 10px 15px -3px rgba(37, 99, 235, 0.3)',
+                                        textAlign: 'left'
+                                    }}
+                                >
+                                    <div style={{ background: 'rgba(255,255,255,0.2)', padding: '0.5rem', borderRadius: '10px' }}>
+                                        <Plus size={20} strokeWidth={3} />
+                                    </div>
+                                    <span>Add New<br /><small style={{ opacity: 0.8, fontWeight: 500 }}>Create Partner</small></span>
+                                </motion.button>
+
+                                <motion.button
+                                    whileHover={{ scale: 1.02, x: 5 }}
+                                    whileTap={{ scale: 0.98 }}
+                                    onClick={() => setShowEditModal(true)}
+                                    style={{
+                                        display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem',
+                                        background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+                                        color: 'white', border: 'none', borderRadius: '14px',
+                                        fontWeight: '700', cursor: 'pointer', fontSize: '0.95rem',
+                                        boxShadow: '0 10px 15px -3px rgba(217, 119, 6, 0.3)',
+                                        textAlign: 'left'
+                                    }}
+                                >
+                                    <div style={{ background: 'rgba(255,255,255,0.2)', padding: '0.5rem', borderRadius: '10px' }}>
+                                        <Edit3 size={20} strokeWidth={3} />
+                                    </div>
+                                    <span>Edit Record<br /><small style={{ opacity: 0.8, fontWeight: 500 }}>Modify Details</small></span>
+                                </motion.button>
+
+                                <motion.button
+                                    whileHover={{ scale: 1.02, x: 5 }}
+                                    whileTap={{ scale: 0.98 }}
+                                    onClick={() => setShowDeleteModal(true)}
+                                    style={{
+                                        display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem',
+                                        background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
+                                        color: 'white', border: 'none', borderRadius: '14px',
+                                        fontWeight: '700', cursor: 'pointer', fontSize: '0.95rem',
+                                        boxShadow: '0 10px 15px -3px rgba(220, 38, 38, 0.3)',
+                                        textAlign: 'left'
+                                    }}
+                                >
+                                    <div style={{ background: 'rgba(255,255,255,0.2)', padding: '0.5rem', borderRadius: '10px' }}>
+                                        <Trash2 size={20} strokeWidth={3} />
+                                    </div>
+                                    <span>Remove<br /><small style={{ opacity: 0.8, fontWeight: 500 }}>Delete Entry</small></span>
+                                </motion.button>
                             </div>
                         ) : (
                             <div style={{ padding: '0.75rem 1rem', background: '#f1f5f9', borderRadius: '10px', fontSize: '0.85rem', color: '#64748b', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>

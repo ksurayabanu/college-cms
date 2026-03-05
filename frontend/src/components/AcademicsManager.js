@@ -356,6 +356,7 @@ const AcademicsManager = ({ user, role }) => {
                         <AcademicCalendar
                             key="calendar-view"
                             onBack={() => setSelectedModule(null)}
+                            role={role}
                         />
                     ) : selectedModule.id === 'course' ? (
                         <CourseManagementWorkspace
