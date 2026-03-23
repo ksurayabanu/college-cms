@@ -70,8 +70,7 @@ const CourseManagementWorkspace = ({ onBack, role = 'admin' }) => {
     const tabs = [
         { id: 'courses', title: 'Courses & Programs', icon: GraduationCap, color: '#3b82f6' },
         { id: 'departments', title: 'Departments & Branches', icon: Building2, color: '#10b981' },
-        { id: 'subjects', title: 'Semester Subjects', icon: BookOpen, color: '#8b5cf6' },
-        { id: 'credits', title: 'Codes & Credits', icon: Hash, color: '#f59e0b' }
+        { id: 'subjects', title: 'Semester Subjects', icon: BookOpen, color: '#8b5cf6' }
     ];
 
     return (
@@ -146,7 +145,6 @@ const CourseManagementWorkspace = ({ onBack, role = 'admin' }) => {
                     {activeTab === 'courses' && <CoursesView key="courses" role={role} />}
                     {activeTab === 'departments' && <DepartmentsView key="departments" role={role} />}
                     {activeTab === 'subjects' && <SubjectsView key="subjects" role={role} />}
-                    {activeTab === 'credits' && <CreditsView key="credits" role={role} />}
                 </AnimatePresence>
             </div>
         </motion.div>
@@ -215,7 +213,7 @@ const CoursesView = ({ role }) => {
                     <h2 style={{ fontSize: '1.75rem', fontWeight: '900', color: '#000000', marginBottom: '0.5rem' }}>Courses and Programs Offered</h2>
                     <p style={{ color: '#475569', fontWeight: '600' }}>Manage diploma programs and institutional configurations.</p>
                 </div>
-                {(role === 'admin' || role === 'hod') && (
+                {(role === 'admin' || role === 'hod' || role === 'faculty') && (
                     <motion.button
                         onClick={handleOpenAddModal}
                         whileHover={{ scale: 1.05, background: '#1d4ed8' }}
@@ -257,13 +255,8 @@ const CoursesView = ({ role }) => {
                             </div>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
-                            <div style={{ textAlign: 'center', minWidth: '100px' }}>
-                                <div style={{ fontSize: '1.4rem', fontWeight: '900', color: '#22C55E' }}>{course.students}</div>
-                                <div style={{ fontSize: '0.65rem', fontWeight: '800', color: '#64748b', textTransform: 'uppercase' }}>Active Students</div>
-                            </div>
                             <div style={{ display: 'flex', gap: '0.75rem' }}>
-                                <motion.button whileHover={{ scale: 1.1 }} style={{ padding: '0.65rem', borderRadius: '10px', border: 'none', background: 'white', color: '#64748b', cursor: 'pointer', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}><Eye size={18} /></motion.button>
-                                {(role === 'admin' || role === 'hod') && (
+                                {(role === 'admin' || role === 'hod' || role === 'faculty') && (
                                     <>
                                         <motion.button
                                             onClick={() => handleOpenEditModal(course)}
@@ -741,57 +734,6 @@ const SubjectsView = ({ role }) => {
                 </form>
             </Modal>
         </motion.div >
-    );
-};
-
-const CreditsView = () => {
-    return (
-        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-            <h2 style={{ fontSize: '1.75rem', fontWeight: '900', color: '#000000', marginBottom: '0.5rem' }}>Subject Codes and Credits</h2>
-            <p style={{ color: '#475569', fontWeight: '600', marginBottom: '3rem' }}>Define credit values and coding conventions for polytechnic courses.</p>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2.5rem' }}>
-                <motion.div whileHover={{ y: -5 }} style={{ padding: '2.5rem', background: '#DBEAFE', borderRadius: '32px', border: '1px solid #bfdbfe', boxShadow: '0 10px 30px rgba(0,0,0,0.02)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', marginBottom: '2rem' }}>
-                        <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1E3A8A', boxShadow: '0 4px 10px rgba(0,0,0,0.05)' }}><Hash size={28} /></div>
-                        <h4 style={{ fontSize: '1.25rem', fontWeight: '900', color: '#000000' }}>Coding Convention</h4>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                        {[
-                            { label: 'Department Prefix', value: '2 Characters (e.g., DC)' },
-                            { label: 'Year Code', value: '1 Digit (e.g., 2)' },
-                            { label: 'Subject Serial', value: '3 Digits (e.g., 101)' }
-                        ].map((item, i) => (
-                            <div key={i} style={{ padding: '1.25rem', background: 'white', borderRadius: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: '1px solid #f1f5f9' }}>
-                                <span style={{ fontSize: '0.9rem', fontWeight: '800', color: '#475569' }}>{item.label}</span>
-                                <span style={{ fontSize: '0.9rem', fontWeight: '900', color: '#2563EB' }}>{item.value}</span>
-                            </div>
-                        ))}
-                    </div>
-                </motion.div>
-
-                <motion.div whileHover={{ y: -5 }} style={{ padding: '2.5rem', background: '#ecfdf5', borderRadius: '32px', border: '1px solid #d1fae5', boxShadow: '0 10px 30px rgba(0,0,0,0.02)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', marginBottom: '2rem' }}>
-                        <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981', boxShadow: '0 4px 10px rgba(0,0,0,0.05)' }}><Layers size={28} /></div>
-                        <h4 style={{ fontSize: '1.25rem', fontWeight: '900', color: '#064e3b' }}>Credit Weightage</h4>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                        {[
-                            { label: 'Theory Sessions', value: '1 Credit / Hr' },
-                            { label: 'Tutorials/Sessional', value: '1 Credit / Hr' },
-                            { label: 'Lab/Practical Work', value: '0.5 Credit / Hr' },
-                            { label: 'Project Work', value: '2 Credits / Unit' },
-                            { label: 'Industrial Visit', value: '2 Credits / Day' }
-                        ].map((item, i) => (
-                            <div key={i} style={{ padding: '1.25rem', background: 'white', borderRadius: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: '1px solid #f1f5f9' }}>
-                                <span style={{ fontSize: '0.9rem', fontWeight: '800', color: '#404040' }}>{item.label}</span>
-                                <span style={{ fontSize: '0.9rem', fontWeight: '900', color: '#10b981' }}>{item.value}</span>
-                            </div>
-                        ))}
-                    </div>
-                </motion.div>
-            </div>
-        </motion.div>
     );
 };
 

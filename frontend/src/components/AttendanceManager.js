@@ -207,7 +207,7 @@ const AttendanceManager = ({ user, role }) => {
                             return (
                                 <tr key={student.id} style={{ borderBottom: '1px solid #f1f5f9', background: isPresent ? '#f0fdf4' : 'white' }}>
                                     <td style={{ padding: '1rem', fontWeight: '700', color: '#6366f1', fontSize: '0.82rem', whiteSpace: 'nowrap' }}>
-                                        {student.usn || '-'}
+                                        {student.usn || student.reg || (STUDENTS.find(x => x.id === student.id)?.usn) || '-'}
                                     </td>
                                     <td style={{ padding: '1rem', fontWeight: '600' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -301,7 +301,7 @@ const AttendanceManager = ({ user, role }) => {
                                 const isShortage = parseFloat(percentage) < 75;
                                 return (
                                     <tr key={record.id || idx} style={{ borderBottom: '1px solid var(--border)' }}>
-                                        <td style={{ padding: '1.25rem 1.5rem', fontWeight: '700', color: '#6366f1', fontSize: '0.82rem', whiteSpace: 'nowrap' }}>{record.usn || '-'}</td>
+                                        <td style={{ padding: '1.25rem 1.5rem', fontWeight: '700', color: '#6366f1', fontSize: '0.82rem', whiteSpace: 'nowrap' }}>{record.usn || record.reg || (STUDENTS.find(x => x.name === record.name)?.usn) || '-'}</td>
                                         <td style={{ padding: '1.25rem 1.5rem', fontWeight: '700', color: 'var(--text-main)' }}>{record.name}</td>
                                         <td style={{ padding: '1.25rem 1.5rem' }}>{record.subject}</td>
                                         <td style={{ padding: '1.25rem 1.5rem' }}>

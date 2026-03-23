@@ -45,7 +45,13 @@ const StudentEnrollment = ({ onBack, user, role }) => {
 
     const [students, setStudents] = useState(() => {
         const saved = localStorage.getItem('college_students');
-        return saved ? JSON.parse(saved) : defaultStudents;
+        try {
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (parsed && parsed.length > 0) return parsed;
+            }
+        } catch (e) { }
+        return defaultStudents;
     });
 
     useEffect(() => {

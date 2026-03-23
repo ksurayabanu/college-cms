@@ -5,7 +5,7 @@ import {
     Building2, Users, Calendar, TrendingUp, Plus, Search, Edit3, Trash2,
     Upload, Download, CheckCircle, XCircle, Clock, Award, Briefcase,
     Mail, Phone, MapPin, DollarSign, FileText, Tag, Filter, BarChart3,
-    UserCheck, AlertCircle, Eye, Send, ChevronDown, GraduationCap
+    UserCheck, AlertCircle, Eye, Send, ChevronDown, GraduationCap, Settings
 } from 'lucide-react';
 
 const PlacementManager = ({ user, role }) => {

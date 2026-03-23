@@ -278,135 +278,59 @@ const AdminFeeView = ({ fees, setFees, readOnly = false, hodMode = false }) => {
 
             {/* Combined Filter Panel */}
             <div style={{
-                display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '2rem',
-                background: '#f8fafc', padding: '1.5rem', borderRadius: '24px',
-                border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.02)'
+                display: 'flex', flexWrap: 'wrap', gap: '1rem', marginBottom: '2rem',
+                background: '#f8fafc', padding: '1.25rem', borderRadius: '20px',
+                border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.02)',
+                alignItems: 'center'
             }}>
-                {/* Search & Dept Row */}
-                <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                    {/* Search */}
-                    <div style={{ position: 'relative', flex: 1, minWidth: '220px', maxWidth: '400px' }}>
-                        <Search size={16} style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
-                        <input
-                            type="text"
-                            placeholder="Search by name or USN…"
-                            value={search}
-                            onChange={e => setSearch(e.target.value)}
-                            style={{ width: '100%', padding: '0.75rem 1rem 0.75rem 2.75rem', borderRadius: '14px', border: '1px solid #e2e8f0', background: 'white', fontSize: '0.9rem', fontWeight: '600', outline: 'none', transition: 'all 0.2s' }}
-                        />
-                    </div>
+                {/* Search */}
+                <div style={{ position: 'relative', flex: '1 1 250px' }}>
+                    <Search size={16} style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+                    <input
+                        type="text"
+                        placeholder="Search by name or USN…"
+                        value={search}
+                        onChange={e => setSearch(e.target.value)}
+                        style={{ width: '100%', padding: '0.75rem 1rem 0.75rem 2.75rem', borderRadius: '14px', border: '1px solid #e2e8f0', background: 'white', fontSize: '0.9rem', fontWeight: '600', outline: 'none', transition: 'all 0.2s', boxSizing: 'border-box' }}
+                    />
+                </div>
 
+                {/* Filters */}
+                <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                     {/* Dept filter */}
                     <div style={{ position: 'relative' }}>
                         <select value={filterDept} onChange={e => setFilterDept(e.target.value)}
-                            style={{ appearance: 'none', padding: '0.75rem 2.5rem 0.75rem 1.25rem', borderRadius: '14px', border: '1px solid #e2e8f0', background: 'white', fontSize: '0.9rem', fontWeight: '700', color: '#0f172a', outline: 'none', cursor: 'pointer' }}>
-                            {departments.map(d => <option key={d}>{d}</option>)}
+                            style={{ appearance: 'none', padding: '0.75rem 2.25rem 0.75rem 1rem', borderRadius: '12px', border: '1px solid #e2e8f0', background: 'white', fontSize: '0.85rem', fontWeight: '700', color: '#475569', outline: 'none', cursor: 'pointer', minWidth: '120px' }}>
+                            {departments.map(d => <option key={d} value={d}>{d === 'All' ? 'All Depts' : d}</option>)}
                         </select>
-                        <ChevronDown size={14} style={{ position: 'absolute', right: '1rem', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', pointerEvents: 'none' }} />
+                        <ChevronDown size={14} style={{ position: 'absolute', right: '0.8rem', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', pointerEvents: 'none' }} />
                     </div>
-                </div>
 
-                <div style={{ height: '1px', background: '#e2e8f0', margin: '0.25rem 0' }} />
-
-                {/* Status Selection (The "Direct Option") */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <span style={{ fontSize: '0.75rem', fontWeight: '900', color: '#64748b', textTransform: 'uppercase', width: '90px', letterSpacing: '0.1em' }}>View Status:</span>
-                    <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                        {['All', 'Paid', 'Pending'].map(s => (
-                            <button
-                                key={s}
-                                onClick={() => setFilterStatus(s)}
-                                style={{
-                                    display: 'inline-flex', alignItems: 'center', gap: '0.75rem',
-                                    padding: '0.5rem 1rem', borderRadius: '12px', fontSize: '0.85rem', fontWeight: '800', border: '1.5px solid',
-                                    cursor: 'pointer', transition: 'all 0.2s',
-                                    background: filterStatus === s ? (s === 'Paid' ? '#10b981' : s === 'Pending' ? '#f59e0b' : '#2563eb') : 'white',
-                                    color: filterStatus === s ? 'white' : '#64748b',
-                                    borderColor: filterStatus === s ? 'transparent' : '#e2e8f0',
-                                    boxShadow: filterStatus === s ? '0 4px 12px rgba(0,0,0,0.1)' : 'none'
-                                }}
-                            >
-                                <span>{s} {s === 'All' ? 'Students' : 'Fees'}</span>
-                                <span style={{
-                                    backgroundColor: filterStatus === s ? 'rgba(255,255,255,0.2)' : '#f1f5f9',
-                                    color: filterStatus === s ? 'white' : '#64748b',
-                                    padding: '0.1rem 0.6rem',
-                                    borderRadius: '6px',
-                                    fontSize: '0.75rem',
-                                    fontWeight: '900'
-                                }}>
-                                    {stats[s]}
-                                </span>
-                            </button>
-                        ))}
+                    {/* Year filter */}
+                    <div style={{ position: 'relative' }}>
+                        <select value={filterYear} onChange={e => setFilterYear(e.target.value)}
+                            style={{ appearance: 'none', padding: '0.75rem 2.25rem 0.75rem 1rem', borderRadius: '12px', border: '1px solid #e2e8f0', background: 'white', fontSize: '0.85rem', fontWeight: '700', color: '#475569', outline: 'none', cursor: 'pointer', minWidth: '120px' }}>
+                            {years.map(y => <option key={y} value={y}>{y === 'All' ? 'All Years' : y}</option>)}
+                        </select>
+                        <ChevronDown size={14} style={{ position: 'absolute', right: '0.8rem', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', pointerEvents: 'none' }} />
                     </div>
-                </div>
 
-                <div style={{ height: '1px', background: '#e2e8f0', margin: '0.1rem 0', opacity: 0.5 }} />
-
-                {/* Year Selection */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <span style={{ fontSize: '0.75rem', fontWeight: '900', color: '#64748b', textTransform: 'uppercase', width: '90px', letterSpacing: '0.1em' }}>Select Year:</span>
-                    <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                        {years.map(y => (
-                            <button
-                                key={y}
-                                onClick={() => setFilterYear(y)}
-                                style={{
-                                    padding: '0.5rem 1.25rem', borderRadius: '12px', fontSize: '0.825rem', fontWeight: '700', border: '1px solid',
-                                    cursor: 'pointer', transition: 'all 0.2s',
-                                    background: filterYear === y ? '#2563eb' : 'white',
-                                    color: filterYear === y ? 'white' : '#64748b',
-                                    borderColor: filterYear === y ? '#2563eb' : '#e2e8f0'
-                                }}
-                            >
-                                {y}
-                            </button>
-                        ))}
+                    {/* Sem filter */}
+                    <div style={{ position: 'relative' }}>
+                        <select value={filterSem} onChange={e => setFilterSem(e.target.value)}
+                            style={{ appearance: 'none', padding: '0.75rem 2.25rem 0.75rem 1rem', borderRadius: '12px', border: '1px solid #e2e8f0', background: 'white', fontSize: '0.85rem', fontWeight: '700', color: '#475569', outline: 'none', cursor: 'pointer', minWidth: '120px' }}>
+                            {semesters.map(s => <option key={s} value={s}>{s === 'All' ? 'All Sems' : `${s} Sem`}</option>)}
+                        </select>
+                        <ChevronDown size={14} style={{ position: 'absolute', right: '0.8rem', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', pointerEvents: 'none' }} />
                     </div>
-                </div>
 
-                {/* Semester Selection */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <span style={{ fontSize: '0.75rem', fontWeight: '900', color: '#64748b', textTransform: 'uppercase', width: '90px', letterSpacing: '0.1em' }}>Semester:</span>
-                    <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-                        {semesters.map(s => (
-                            <button
-                                key={s}
-                                onClick={() => setFilterSem(s)}
-                                style={{
-                                    padding: '0.45rem 1rem', borderRadius: '10px', fontSize: '0.8rem', fontWeight: '700', border: '1px solid',
-                                    cursor: 'pointer', transition: 'all 0.2s',
-                                    background: filterSem === s ? '#6366f1' : 'white',
-                                    color: filterSem === s ? 'white' : '#64748b',
-                                    borderColor: filterSem === s ? '#6366f1' : '#e2e8f0'
-                                }}
-                            >
-                                {s === 'All' ? 'All Sems' : `${s} Sem`}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Section Selection */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <span style={{ fontSize: '0.75rem', fontWeight: '900', color: '#64748b', textTransform: 'uppercase', width: '90px', letterSpacing: '0.1em' }}>Section:</span>
-                    <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                        {sections.map(s => (
-                            <button
-                                key={s}
-                                onClick={() => setFilterSection(s)}
-                                style={{
-                                    padding: '0.45rem 1.25rem', borderRadius: '10px', fontSize: '0.8rem', fontWeight: '800', border: '1px solid',
-                                    cursor: 'pointer', transition: 'all 0.2s',
-                                    background: filterSection === s ? '#f43f5e' : 'white',
-                                    color: filterSection === s ? 'white' : '#64748b',
-                                    borderColor: filterSection === s ? '#f43f5e' : '#e2e8f0'
-                                }}
-                            >
-                                {s === 'All' ? 'All Sections' : `Section ${s}`}
-                            </button>
-                        ))}
+                    {/* Section filter */}
+                    <div style={{ position: 'relative' }}>
+                        <select value={filterSection} onChange={e => setFilterSection(e.target.value)}
+                            style={{ appearance: 'none', padding: '0.75rem 2.25rem 0.75rem 1rem', borderRadius: '12px', border: '1px solid #e2e8f0', background: 'white', fontSize: '0.85rem', fontWeight: '700', color: '#475569', outline: 'none', cursor: 'pointer', minWidth: '120px' }}>
+                            {sections.map(s => <option key={s} value={s}>{s === 'All' ? 'All Sections' : `Section ${s}`}</option>)}
+                        </select>
+                        <ChevronDown size={14} style={{ position: 'absolute', right: '0.8rem', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', pointerEvents: 'none' }} />
                     </div>
                 </div>
             </div>

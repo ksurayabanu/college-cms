@@ -8,25 +8,33 @@ import { getAllowedDepartments } from '../utils/deptUtils';
 import { calculateLiveAttendance, calculateLiveIA } from '../utils/academicUtils';
 
 const StudentsManager = ({ user, role }) => {
-    const [students] = useState(() => {
+    const [students, setStudents] = useState(() => {
         const saved = localStorage.getItem('college_students');
         let parsed = [];
 
+        try {
+            if (saved) {
+                parsed = JSON.parse(saved);
+            }
+        } catch (e) {
+            console.error('Failed to parse college_students', e);
+        }
+
         // Default data if storage is empty
-        if (!saved) {
+        if (!parsed || parsed.length === 0) {
             parsed = STUDENTS.map(s => ({
                 ...s,
                 dept: 'CSE',
                 sem: '2nd'
             }));
-        } else {
-            parsed = JSON.parse(saved);
+            localStorage.setItem('college_students', JSON.stringify(parsed));
         }
 
         // Map enrolled students to display format with live data
         return parsed.map(s => ({
             ...s,
-            reg: s.usn || s.reg, // Map USN to reg for display
+            dept: s.dept || 'CSE', // Fallback for legacy records
+            reg: s.usn || s.reg || `TEMP${s.id}`, // Map USN to reg for display
             ia: calculateLiveIA(s.id),
             attendance: calculateLiveAttendance(s.usn || s.reg),
             status: 'Active'
